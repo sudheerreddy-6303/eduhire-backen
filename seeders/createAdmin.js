@@ -6,7 +6,7 @@ const createAdmin = async () => {
   await connectDB();
   const [admin, created] = await User.findOrCreate({
     where: { email: 'admin@eduhire.com' },
-    defaults: { name: 'EduHire Admin', email: 'admin@eduhire.com', password: 'admin123', role: 'admin' }
+    defaults: { name: 'AcadHR Admin', email: 'admin@eduhire.com', password: 'admin123', role: 'admin' }
   });
   if (created) {
     console.log('✅ Admin created: admin@eduhire.com / admin123');

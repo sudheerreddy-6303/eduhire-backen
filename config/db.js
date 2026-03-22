@@ -42,7 +42,7 @@ const ensureAdmin = async () => {
     const existing = await User.findOne({ where: { role: 'admin' } });
     if (!existing) {
       await User.create({
-        name:     'EduHire Admin',
+        name:     'AcadHR Admin',
         email:    process.env.ADMIN_EMAIL    || 'admin@eduhire.com',
         password: process.env.ADMIN_PASSWORD || 'admin123',
         role:     'admin'
