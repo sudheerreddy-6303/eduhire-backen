@@ -1,3 +1,4 @@
+// backend/server.js
 const express = require('express');
 const cors    = require('cors');
 const dotenv  = require('dotenv');
@@ -12,6 +13,10 @@ require('./models/Teacher');
 require('./models/School');
 require('./models/Job');
 require('./models/Application');
+require('./models/TutorLead');
+// (Optional) If you create new separate models for these later, uncomment them:
+// require('./models/SchoolRequirement'); 
+// require('./models/TutorLead'); 
 
 const app = express();
 
@@ -39,7 +44,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/auth',         require('./routes/auth'));
 app.use('/api/jobs',         require('./routes/jobs'));
 app.use('/api/teachers',     require('./routes/teachers'));
-app.use('/api/schools',      require('./routes/schools'));
+app.use('/api/schools',      require('./routes/schools')); // <-- This already handles your new POST /requirements!
+app.use('/api/tutors',       require('./routes/tutors'));
 app.use('/api/applications', require('./routes/applications'));
 app.use('/api/admin',        require('./routes/admin'));
 

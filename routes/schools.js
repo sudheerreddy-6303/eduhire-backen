@@ -7,6 +7,7 @@ const User = require('../models/User');
 const { Op } = require('sequelize');
 const { protect, authorize } = require('../middleware/auth');
 
+// GET /api/schools/profile
 router.get('/profile', protect, authorize('school'), async (req, res) => {
   try {
     const school = await School.findOne({
@@ -20,6 +21,7 @@ router.get('/profile', protect, authorize('school'), async (req, res) => {
   }
 });
 
+// PUT /api/schools/profile
 router.put('/profile', protect, authorize('school'), async (req, res) => {
   try {
     let school = await School.findOne({ where: { userId: req.user.id } });
@@ -35,6 +37,7 @@ router.put('/profile', protect, authorize('school'), async (req, res) => {
   }
 });
 
+// GET /api/schools/stats
 router.get('/stats', protect, authorize('school'), async (req, res) => {
   try {
     const school = await School.findOne({ where: { userId: req.user.id } });
@@ -54,6 +57,62 @@ router.get('/stats', protect, authorize('school'), async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+});
+
+// ==========================================
+// ADDED: POST /api/schools/requirements
+// ==========================================
+router.post('/requirements', async (req, res) => {
+    try {
+        const formData = req.body;
+
+        // Basic server-side validation for required fields
+        if (!formData.institutionName || !formData.city || !formData.contactNumber || !formData.email || !formData.password) {
+            return res.status(400).json({ message: "Missing mandatory fields" });
+        }
+
+        // Create a login account for this school email (so they can login later)
+        const existingUser = await User.findOne({ where: { email: formData.email } });
+        if (existingUser && existingUser.role !== 'school') {
+          return res.status(400).json({ message: 'This email is already registered with a different role' });
+        }
+
+        let user = existingUser;
+        if (!user) {
+          user = await User.create({
+            name: formData.contactPersonName || formData.institutionName || 'School User',
+            email: formData.email,
+            password: formData.password,
+            role: 'school',
+          });
+        }
+
+        // Ensure school profile exists (needed for /api/schools/profile, /api/schools/stats, etc.)
+        const existingSchool = await School.findOne({ where: { userId: user.id } });
+        if (!existingSchool) {
+          await School.create({
+            userId: user.id,
+            institutionName: formData.institutionName,
+            type: formData.institutionType || 'school',
+            city: formData.city || '',
+            phone: formData.contactNumber || '',
+            isVerified: false,
+            profileData: null,
+          });
+        }
+
+        // Call the model to save data
+        const result = await School.createRequirement(formData);
+
+        res.status(201).json({ 
+            message: "Requirement posted successfully", 
+            requirementId: result.insertId 
+        });
+
+    } catch (error) {
+        console.error("Error saving school requirement:", error);
+        res.status(500).json({ message: "Failed to post requirement. Internal server error." });
+    }
 });
 
 module.exports = router;
